@@ -33,11 +33,17 @@ contract OtherDumbCoin {
 }
 ```
 
-Whe
+It was clear that calling the testcall() from the truffle console terminal would make the context of msg.sender whichever account is pointed to by web3.eth.coinbase. However, it wasn't clear whether it was still that if we called transfer() from the DumbCoin contract. From testing, I realized that was not the case and that it was instead the address of the DumbCoin contract.
+
+_Takeaway:_ Calling a function from within a contract changes the msg.sender address to correspond to the address of that calling contract
 
 ## "invalid opcode"
+This was a relatively quick-to-realize misunderstanding. Whenever truffle encounters a thrown error within the code, it seems to error out with the message "invalid opcode." This seems quite misleading, since it almost seems as though the EVM is actually not able to parse the contract code. After realizing this simply indicates a thrown exception, debugging became much easier.
+
+_Takeaway:_ The truffle "invalid opcode" simply indicates an error being thrown
 
 ## Bancor Tokens (ERC20 Wrappers)
+One of
 
 # Specific SafeContract Testing
 Here we describe what exactly our testing suite represented. This will likely expand in the future as manual testing becomes less and less feasible. However, the tight feedback loop with manual testing is quite crucial when it comes to iterating quickly for initial development.
