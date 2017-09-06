@@ -81,5 +81,4 @@ _Takeaway:_ transfer/transferFrom change the internal state rather than actually
 Here we describe what exactly our testing suite represented. This will likely expand in the future as manual testing becomes less and less feasible. However, the tight feedback loop with manual testing is quite crucial when it comes to iterating quickly for initial development.
 
 ## testrpc
-
-## geth
+Useful for fast iterating -- there is one account that is associated with your web3.eth.coinbase, which is essentially the messaage sender from the truffle console context. Thus, testing on this platform mostly arose in the form of running testrpc, deploying the contract, and then doing manual checks in the truffle console using the test/test.js script lines written.
