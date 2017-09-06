@@ -43,7 +43,39 @@ This was a relatively quick-to-realize misunderstanding. Whenever truffle encoun
 _Takeaway:_ The truffle "invalid opcode" simply indicates an error being thrown
 
 ## Bancor Tokens (ERC20 Wrappers)
-One of
+One of my largely misunderstandings was that the ERC20 tokens themselves were transferring _ether_ in their implementations of transfer and transferFrom. Instead, it seems like that is **not** that case and that, instead, these functions change the internal state of what is maintained in ERC20 contract "records." In other words, the contract for your ERC20 token of interest will still hold on to the actual _ether_ in doing its transfer and transferFrom calls. **But**, the record of wrapper tokens associated with your account will change, so that when you do the call to .withdraw, which transfers **actual _ether_**, you get the appropriate amount of ether. Let's take an example:
+
+Using the same DumbCoin contract from above and now supposing it's an ERC20 token, there are records that maintain how many coins are associated to your account. We'll denote your account as 0xDEADBEEF. Then, internally, the records may look something like:
+
+{
+    0x00001111: 3, 
+    ...
+    0xDEADBEEF: 0,
+    ... 
+}
+
+If you call .transfer(5, "0x00001111"), it would do _nothing_, since the records associated with your account indicate 0 tokens in the records. However, if we are calling _from_ 0xDEADBEEF with dumbCoin.deposit( { value: 50 } ), we have given the contract 50 (ignore units for now -- assume wei) of actual **value,** and the internal records would update to show this:
+
+{
+    0x00001111: 3, 
+    ...
+    0xDEADBEEF: 50,
+    ... 
+}
+
+_Now_, if we call transfer(5), **no actual ether is transferred.** ONLY the internal representation of the records is modified to be:
+
+
+{
+    0x00001111: 8, 
+    ...
+    0xDEADBEEF: 45,
+    ... 
+}
+
+In doing the withdrawal, when **actual ether is transferred,** we get the appropriate amount based on the internal representation.
+
+_Takeaway:_ transfer/transferFrom change the internal state rather than actually shuffling around ether
 
 # Specific SafeContract Testing
 Here we describe what exactly our testing suite represented. This will likely expand in the future as manual testing becomes less and less feasible. However, the tight feedback loop with manual testing is quite crucial when it comes to iterating quickly for initial development.
