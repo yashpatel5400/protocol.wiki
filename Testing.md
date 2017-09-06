@@ -14,6 +14,26 @@ This misunderstanding also cropped up in the fact that, if trying to call "Rewar
 _Takeaway:_ "new XYZ" and "deploy XYZ" are equivalent, and XYZ.deployed() points to the original contract that was deployed
 
 ## Contract Sender
+This was quite a simple issue, but definitely important in the context of doing money transfer. I didn't quite know what "msg.sender" referred to and whether it stayed static within a single call. For example, let's say we have the following code:
+
+```
+contract DumbCoin {
+    ...
+    function transfer(address _otherDumbCoin) public {
+        OtherDumbCoin odc = OtherDumbCoin(_otherDumbCoin);
+        odc.testcall();
+    }
+}
+
+contract OtherDumbCoin {
+    ...
+    function testcall() public {
+        **whoAmI**(msg.sender);
+    }
+}
+```
+
+Whe
 
 ## "invalid opcode"
 
